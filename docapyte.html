@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BDM Communication</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #74ebd5, #9face6);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: #222;
+    }
+
+    header {
+      background: rgba(255, 255, 255, 0.3);
+      width: 100%;
+      text-align: center;
+      padding: 20px;
+      font-size: 2rem;
+      font-weight: 600;
+      backdrop-filter: blur(5px);
+    }
+
+    main {
+      width: 90%;
+      max-width: 900px;
+      margin-top: 30px;
+    }
+
+    section {
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 15px;
+      padding: 25px;
+      margin-bottom: 30px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    h2 {
+      color: #333;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    textarea {
+      width: 100%;
+      height: 100px;
+      border-radius: 10px;
+      border: 2px solid #9face6;
+      padding: 10px;
+      font-size: 1rem;
+      resize: none;
+      font-family: "Poppins", sans-serif;
+      margin-bottom: 15px;
+    }
+
+    button {
+      background: #6a11cb;
+      background: linear-gradient(to right, #6a11cb, #2575fc);
+      border: none;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      margin: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      background: linear-gradient(to right, #2575fc, #6a11cb);
+    }
+
+    #output {
+      margin-top: 10px;
+      background: rgba(0, 0, 0, 0.05);
+      padding: 10px;
+      border-radius: 10px;
+      min-height: 40px;
+    }
+
+    /* --- Sketchpad --- */
+    .sketchpad-container {
+      background: white;
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 10px;
+      border: 2px solid #6a11cb;
+    }
+
+    #sketchpad {
+      width: 100%;
+      height: 300px;
+      background: white;
+      border-radius: 10px;
+      cursor: crosshair;
+      display: block;
+      touch-action: none;
+    }
+
+    .sketchpad-controls {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      gap: 10px;
+    }
+
+    footer {
+      background: rgba(255, 255, 255, 0.3);
+      width: 100%;
+      text-align: center;
+      padding: 15px;
+      margin-top: 30px;
+      backdrop-filter: blur(5px);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>BDM Communication</header>
+
+  <main>
+    <!-- Speak & Listen Section -->
+    <section id="speechSection">
+      <h2>🎤 Speak & Listen</h2>
+      <p style="text-align:center;">Convert text to speech and speech to text for easy communication.</p>
+      <textarea id="textInput" placeholder="Type your message here..."></textarea><br />
+      <button id="speakBtn">🔊 Speak</button>
+      <button id="listenBtn">🎙️ Listen</button>
+      <div id="output">Waiting for input...</div>
+    </section>
+
+    <!-- Separate Sketchpad Section -->
+    <section id="drawingSection">
+      <h2>✏️ Drawing Pad</h2>
+      <p style="text-align:center;">Draw symbols or messages visually.</p>
+      <div class="sketchpad-container">
+        <canvas id="sketchpad"></canvas>
+        <div class="sketchpad-controls">
+          <label>Brush Size: <input type="range" id="brushSize" min="1" max="30" value="5"></label>
+          <label>Brush Color: <input type="color" id="brushColor" value="#000000"></label>
+          <button id="clearBtn">🧹 Clear</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>© 2025 BDM Communication | Accessibility for All</footer>
+
+  <script>
+    // ===== Text to Speech =====
+    const speakBtn = document.getElementById("speakBtn");
+    const textInput = document.getElementById("textInput");
+    const output = document.getElementById("output");
+
+    speakBtn.addEventListener("click", () => {
+      const text = textInput.value.trim();
+      if (!text) {
+        output.textContent = "⚠️ Please type something first!";
+        return;
+      }
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "en-US";
+      window.speechSynthesis.speak(utterance);
+      output.textContent = "🔊 Speaking...";
+      utterance.onend = () => (output.textContent = "✅ Done speaking.");
+    });
+
+    // ===== Speech to Text =====
+    const listenBtn = document.getElementById("listenBtn");
+    listenBtn.addEventListener("click", () => {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        output.textContent = "❌ Speech recognition not supported in this browser.";
+        return;
+      }
+      const recognition = new SpeechRecognition();
+      recognition.lang = "en-US";
+      recognition.start();
+      output.textContent = "🎧 Listening...";
+      recognition.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        textInput.value = transcript;
+        output.textContent = "🗣️ You said: " + transcript;
+      };
+      recognition.onerror = (e) => (output.textContent = "❌ Error: " + e.error);
+    });
+
+    // ===== Sketchpad =====
+    const canvas = document.getElementById("sketchpad");
+    const ctx = canvas.getContext("2d");
+    let painting = false;
+    let brushSize = document.getElementById("brushSize").value;
+    let brushColor = document.getElementById("brushColor").value;
+
+    function resizeCanvas() {
+      canvas.width = canvas.offsetWidth;
+      canvas.height = 300;
+      ctx.fillStyle = "white";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function startPosition(e) {
+      painting = true;
+      draw(e);
+    }
+    function endPosition() {
+      painting = false;
+      ctx.beginPath();
+    }
+    function draw(e) {
+      if (!painting) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+      const y = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
+      ctx.lineWidth = brushSize;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = brushColor;
+      ctx.lineTo(x, y);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+    }
+
+    canvas.addEventListener("mousedown", startPosition);
+    canvas.addEventListener("mouseup", endPosition);
+    canvas.addEventListener("mousemove", draw);
+    canvas.addEventListener("touchstart", startPosition);
+    canvas.addEventListener("touchend", endPosition);
+    canvas.addEventListener("touchmove", draw);
+
+    document.getElementById("brushSize").addEventListener("input", (e) => brushSize = e.target.value);
+    document.getElementById("brushColor").addEventListener("input", (e) => brushColor = e.target.value);
+    document.getElementById("clearBtn").addEventListener("click", resizeCanvas);
+  </script>
+</body>
+</html>
